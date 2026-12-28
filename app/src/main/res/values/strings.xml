@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">TransGuard</string>
+    <string name="app_tagline">Transformer Heat &amp; Blast Prediction</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Monitor</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_esp32">ESP32</string>
+
+    <!-- Status labels -->
+    <string name="status_connected">LIVE LINK</string>
+    <string name="status_connecting">CONNECTING</string>
+    <string name="status_listening">UDP READY</string>
+    <string name="status_disconnected">OFFLINE</string>
+    <string name="status_error">LINK ERROR</string>
+
+    <string name="risk_normal">NORMAL</string>
+    <string name="risk_elevated">ELEVATED</string>
+    <string name="risk_warning">WARNING</string>
+    <string name="risk_critical">CRITICAL</string>
+    <string name="risk_standby">STANDBY</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_blast_risk">Blast Risk Index</string>
+    <string name="dashboard_waiting_title">Awaiting ESP32 Telemetry</string>
+    <string name="dashboard_waiting_subtitle">Connect your phone to the ESP32 Wi-Fi module (e.g. 192.168.4.1/data) or start the UDP listener to receive live heat, gas, load, and GPS data.</string>
+    <string name="action_configure_link">Configure ESP32</string>
+    <string name="action_start_link">Connect</string>
+    <string name="action_stop_link">Stop</string>
+    <string name="action_ping_once">Ping Now</string>
+    <string name="action_open_maps">Open in Maps</string>
+    <string name="action_copy_coords">Copy Coords</string>
+    <string name="action_broadcast_sms">Broadcast SMS</string>
+    <string name="action_send_test_sms">Send Test SMS</string>
+    <string name="action_clear_logs">Clear Logs</string>
+
+    <!-- Parameters -->
+    <string name="param_oil_temp">Oil Temp</string>
+    <string name="param_winding_temp">Winding Temp</string>
+    <string name="param_gas_level">Gas / Smoke</string>
+    <string name="param_current">Load Current</string>
+    <string name="param_oil_level">Oil Level</string>
+    <string name="param_vibration">Vibration</string>
+    <string name="param_humidity">Humidity</string>
+    <string name="param_voltage">Line Voltage</string>
+
+    <!-- GPS -->
+    <string name="gps_card_title">Transformer GPS Fix</string>
+    <string name="gps_no_fix">No GPS coordinates received yet</string>
+
+    <!-- Alerts -->
+    <string name="alerts_empty_title">No Alerts Recorded</string>
+    <string name="alerts_empty_subtitle">Incoming ESP32 messages, threshold warnings, blast predictions, and automated SMS dispatches will appear here.</string>
+
+    <!-- Contacts -->
+    <string name="contacts_add">Add Contact</string>
+    <string name="contacts_empty_title">No Alert Contacts Yet</string>
+    <string name="contacts_empty_subtitle">Add engineers, substation operators, or safety officers to receive automated SMS alerts containing transformer parameters and GPS location.</string>
+    <string name="contacts_pick_device">Pick from Contacts</string>
+    <string name="contacts_permission_title">Direct SMS Permission</string>
+    <string name="contacts_permission_body">Grant SEND_SMS to automatically forward critical ESP32 heat and blast alerts to your emergency contacts. Without it, TransGuard opens your SMS app pre-filled.</string>
+    <string name="contacts_grant_permission">Enable Auto SMS</string>
+
+    <!-- ESP32 Setup -->
+    <string name="esp32_endpoint_hint">http://192.168.4.1/data</string>
+    <string name="esp32_node_id_label">Transformer ID</string>
+    <string name="esp32_udp_port_label">UDP Listener Port</string>
+    <string name="esp32_poll_interval_label">Poll Interval</string>
+    <string name="esp32_payload_guide_title">ESP32 JSON Payload Format</string>
+    <string name="esp32_test_panel_title">Diagnostic Packet Tester</string>
+    <string name="esp32_test_panel_subtitle">Explicitly labeled test packets let you verify gauges, risk scoring, GPS map links, and SMS dispatch without live hardware attached.</string>
+
+    <!-- Notification channel -->
+    <string name="notif_channel_name">TransGuard Critical Alerts</string>
+    <string name="notif_channel_desc">Immediate heat, gas, and blast prediction alerts received from ESP32 modules.</string>
+</resources>

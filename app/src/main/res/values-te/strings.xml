@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TransGuard</string>
+    <string name="notif_channel_name">TransGuard అత్యవసర హెచ్చరికలు</string>
+    <string name="notif_channel_desc">ESP32 మాడ్యూల్ నుండి వచ్చే ఉష్ణోగ్రత, వాయువు మరియు పేలుడు హెచ్చరికలు.</string>
+</resources>
