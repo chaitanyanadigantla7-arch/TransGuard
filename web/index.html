@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TransGuard: Multi-Parameter Distribution Transformer Heat & Blast Prediction Dashboard with ESP32 Wi-Fi telemetry, GPS tracking, and Automated SMS Alerts." />
+  <title>TransGuard — Transformer Heat &amp; Blast Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Splash Screen -->
+  <div id="splash" class="splash" role="dialog" aria-label="Loading TransGuard">
+    <div class="splash-inner">
+      <div class="splash-emblem-wrap">
+        <div class="pulse-ring ring-orange"></div>
+        <div class="pulse-ring ring-cyan"></div>
+        <svg class="splash-shield" viewBox="0 0 180 180" aria-hidden="true">
+          <defs>
+            <linearGradient id="tgOrange" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FB923C" />
+              <stop offset="100%" stop-color="#EA580C" />
+            </linearGradient>
+            <linearGradient id="tgCyan" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#22D3EE" />
+              <stop offset="100%" stop-color="#06B6D4" />
+            </linearGradient>
+          </defs>
+          <!-- Orbital arcs -->
+          <path d="M18 106 C6 76, 36 42, 90 36 C144 30, 174 60, 162 94" fill="none" stroke="url(#tgOrange)" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+          <path d="M24 114 C16 144, 156 116, 164 68" fill="none" stroke="url(#tgCyan)" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+          <!-- Outer shield -->
+          <path d="M90 14 L148 34 L142 102 C138 134 114 156 90 168 C66 156 42 134 38 102 L32 34 Z" fill="#0B2239" stroke="#0B2239" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Split left navy / right orange -->
+          <path d="M90 24 L42 40 L47 100 C50 126 68 144 90 156 Z" fill="#0B3C6D" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M90 24 L138 40 L133 100 C130 126 112 144 90 156 Z" fill="url(#tgOrange)" stroke="#FFFFFF" stroke-width="3"/>
+          <!-- Distribution transformer tank + bushings -->
+          <g transform="translate(56, 52)">
+            <rect x="11" y="4" width="6" height="18" rx="3" fill="#0B2239" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="31" y="0" width="6" height="22" rx="3" fill="#0B2239" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="51" y="4" width="6" height="18" rx="3" fill="#0B2239" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="6" y="22" width="56" height="44" rx="5" fill="#0B2239" stroke="#FFFFFF" stroke-width="3"/>
+            <line x1="16" y1="27" x2="16" y2="61" stroke="#38BDF8" stroke-width="2" opacity="0.45"/>
+            <line x1="25" y1="27" x2="25" y2="61" stroke="#38BDF8" stroke-width="2" opacity="0.45"/>
+            <line x1="43" y1="27" x2="43" y2="61" stroke="#38BDF8" stroke-width="2" opacity="0.45"/>
+            <line x1="52" y1="27" x2="52" y2="61" stroke="#38BDF8" stroke-width="2" opacity="0.45"/>
+            <path d="M36 27 L24 46 H34 L30 63 L45 41 H35 Z" fill="#FACC15" stroke="#EA580C" stroke-width="1.5" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="splash-wordmark">Trans<span class="accent-g">G</span>uard</div>
+      <div class="splash-sub" data-i18n="splashSub">TRANSFORMER HEAT PREDICTOR</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+      <div class="splash-hint" data-i18n="splashHint">Tap anywhere to skip</div>
+    </div>
+  </div>
+
+  <!-- Safety & Privacy Notice Modal -->
+  <div id="safetyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">
+    <div class="modal">
+      <h2 id="safetyTitle" data-i18n="safetyTitle">Safety &amp; Privacy Notice</h2>
+      <div class="modal-body">
+        <p><strong data-i18n="safety1Title">Assistive Safety Tool:</strong> <span data-i18n="safety1Body">TransGuard assists with ESP32 transformer monitoring and SMS alerts, but does not replace certified utility protection relays or emergency services.</span></p>
+        <p><strong data-i18n="safety2Title">Local Browser Storage:</strong> <span data-i18n="safety2Body">Contacts, alert logs, and ESP32 settings are stored locally in your browser (localStorage). No tracking or ads are included.</span></p>
+        <p><strong data-i18n="safety3Title">SMS Alerts:</strong> <span data-i18n="safety3Body">On mobile devices, broadcast buttons launch your SMS app pre-filled with GPS links. On desktop, you can copy formatted alert messages instantly.</span></p>
+      </div>
+      <button id="acceptSafetyBtn" class="btn btn-primary btn-block" data-i18n="safetyAccept">I Understand &amp; Continue</button>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+    <div class="modal">
+      <h2 id="contactModalTitle" data-i18n="addContact">Add Contact</h2>
+      <form id="contactForm" class="form-stack">
+        <input type="hidden" id="contactId" />
+        <label>
+          <span data-i18n="contactName">Full Name</span>
+          <input type="text" id="contactName" required placeholder="e.g. Ravi Kumar" />
+        </label>
+        <label>
+          <span data-i18n="contactPhone">Phone Number</span>
+          <input type="tel" id="contactPhone" required placeholder="+91 98765 43210" />
+        </label>
+        <label>
+          <span data-i18n="contactRole">Role / Designation</span>
+          <input type="text" id="contactRole" placeholder="Substation Engineer" />
+        </label>
+        <label>
+          <span data-i18n="notifyOn">Notify On</span>
+          <select id="contactFilter">
+            <option value="CRITICAL_ONLY" data-i18n="filterCritOnly">Critical Only</option>
+            <option value="WARNING_AND_CRITICAL" selected data-i18n="filterWarnCrit">Warn + Crit</option>
+            <option value="ALL_ALERTS" data-i18n="filterAllAlerts">All Alerts</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancelContactBtn" class="btn btn-outline" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">TG</div>
+        <div>
+          <div class="brand-name">Trans<span>G</span>uard</div>
+          <div class="brand-tag" id="sidebarNodeTag">TX-01</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">◈</span><span data-i18n="navMonitor">Monitor</span>
+        </button>
+        <button class="nav-btn" data-tab="alerts">
+          <span class="nav-icon">⚠</span><span data-i18n="navAlerts">Alerts</span>
+          <span id="navAlertBadge" class="badge hidden">0</span>
+        </button>
+        <button class="nav-btn" data-tab="contacts">
+          <span class="nav-icon">☎</span><span data-i18n="navContacts">Contacts</span>
+        </button>
+        <button class="nav-btn" data-tab="esp32">
+          <span class="nav-icon">⚙</span><span data-i18n="navEsp32">ESP32</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggleSidebar" class="btn btn-outline btn-sm btn-block" data-i18n="toggleTheme">Switch Theme</button>
+        <button id="openPrivacySidebar" class="link-btn" data-i18n="privacyLink">Safety &amp; Privacy</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle" data-i18n="navMonitor">Monitor</h1>
+          <span id="linkPill" class="status-pill offline">
+            <span class="dot"></span><span id="linkPillText">OFFLINE</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button id="langToggle" class="pill-btn" aria-label="Switch Language">EN | తె</button>
+          <button id="themeToggleTop" class="pill-btn icon-only" aria-label="Toggle Theme">◐</button>
+        </div>
+      </header>
+
+      <!-- Toast -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="link-strip card">
+          <div>
+            <div class="mono-label" id="linkMeta">http://192.168.4.1/data • —</div>
+            <div class="sub-label" data-i18n="subtitle">Heat &amp; Blast Prediction System</div>
+          </div>
+          <div class="btn-row">
+            <button id="pingBtn" class="btn btn-outline" data-i18n="pingNow">Ping</button>
+            <button id="toggleMonitorBtn" class="btn btn-primary" data-i18n="startLink">Start Link</button>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <button class="kpi-card card" data-jump="contacts">
+            <div class="kpi-val" id="kpiContacts">0</div>
+            <div class="kpi-lbl" data-i18n="kpiContacts">SMS Contacts</div>
+          </button>
+          <button class="kpi-card card" data-jump="alerts">
+            <div class="kpi-val" id="kpiAlerts">0</div>
+            <div class="kpi-lbl" data-i18n="kpiAlerts">Alerts Logged</div>
+          </button>
+          <button class="kpi-card card" data-jump="esp32">
+            <div class="kpi-val" id="kpiPackets">0</div>
+            <div class="kpi-lbl" data-i18n="kpiPackets">Packets Rx</div>
+          </button>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Blast Risk Hero Gauge -->
+          <div class="card gauge-card" id="gaugeCard">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="blastRiskIndex">Blast Risk Index</h2>
+                <div class="mono-label" id="rorLabel">Thermal Δ: —</div>
+              </div>
+              <span id="riskPill" class="status-pill standby"><span class="dot"></span><span id="riskPillText">STANDBY</span></span>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 260 150" aria-label="Blast Risk Gauge">
+                <defs>
+                  <linearGradient id="riskGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#10B981" />
+                    <stop offset="55%" stop-color="#F59E0B" />
+                    <stop offset="100%" stop-color="#EF4444" />
+                  </linearGradient>
+                </defs>
+                <path d="M26 130 A104 104 0 0 1 234 130" fill="none" stroke="var(--track)" stroke-width="18" stroke-linecap="round" />
+                <path id="gaugeArc" d="M26 130 A104 104 0 0 1 234 130" fill="none" stroke="url(#riskGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+              </svg>
+              <div class="gauge-center">
+                <div id="gaugeScore" class="gauge-score">—</div>
+                <div id="gaugeStatus" class="gauge-status">STANDBY</div>
+              </div>
+            </div>
+
+            <div id="factorsBox" class="factors-box hidden"></div>
+
+            <div class="btn-row spread">
+              <button id="broadcastSmsBtn" class="btn btn-primary btn-block" disabled data-i18n="broadcastSms">Broadcast SMS</button>
+              <button id="copyAlertBtn" class="btn btn-outline" disabled data-i18n="copySms">Copy</button>
+            </div>
+          </div>
+
+          <!-- GPS Radar Card -->
+          <div class="card gps-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="gpsTitle">Transformer GPS Fix</h2>
+                <div class="mono-label" id="gpsNodeLabel">TX-01</div>
+              </div>
+              <span id="satBadge" class="chip hidden">Sats: 0</span>
+            </div>
+
+            <div class="radar-box">
+              <div class="radar-grid"></div>
+              <div id="radarPin" class="radar-pin hidden"></div>
+              <div class="radar-coords">
+                <div id="gpsLat" class="mono-big">LAT —</div>
+                <div id="gpsLng" class="mono-big">LNG —</div>
+                <div id="gpsHint" class="sub-label" data-i18n="gpsNoFix">No GPS coordinates received yet</div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <a id="openMapsBtn" class="btn btn-primary disabled" target="_blank" rel="noopener" href="#" data-i18n="openMaps">Open in Maps</a>
+              <button id="copyGpsBtn" class="btn btn-outline" disabled data-i18n="copyGps">Copy GPS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest ESP32 Message Banner -->
+        <div id="espMsgBanner" class="card msg-banner hidden">
+          <div class="mono-label accent" data-i18n="latestEspMsg">Latest ESP32 Message</div>
+          <div id="espMsgText" class="msg-text"></div>
+        </div>
+
+        <!-- Multi-Parameter Sensor Grid -->
+        <h2 class="section-title" data-i18n="liveSensors">Multi-Parameter Sensors</h2>
+        <div id="sensorGrid" class="sensor-grid"></div>
+      </section>
+
+      <!-- TAB 2: ALERTS -->
+      <section id="tab-alerts" class="tab-panel">
+        <div class="panel-head">
+          <div class="chip-row">
+            <button class="filter-chip active" data-alert-filter="ALL" data-i18n="filterAll">All</button>
+            <button class="filter-chip" data-alert-filter="CRITICAL" data-i18n="filterCritical">Critical</button>
+            <button class="filter-chip" data-alert-filter="WARNING" data-i18n="filterWarning">Warning</button>
+          </div>
+          <button id="clearAlertsBtn" class="btn btn-outline btn-sm" data-i18n="clearLogs">Clear</button>
+        </div>
+        <div id="alertsList" class="stack-list"></div>
+      </section>
+
+      <!-- TAB 3: CONTACTS -->
+      <section id="tab-contacts" class="tab-panel">
+        <div class="panel-head">
+          <p class="sub-label" data-i18n="contactsHint">Add engineers or safety officers to receive SMS alerts containing transformer readings and GPS links.</p>
+          <button id="addContactBtn" class="btn btn-primary" data-i18n="addContact">+ Add Contact</button>
+        </div>
+        <div id="contactsList" class="stack-list"></div>
+      </section>
+
+      <!-- TAB 4: ESP32 & SETTINGS -->
+      <section id="tab-esp32" class="tab-panel">
+        <div class="settings-grid">
+          <!-- Language Card -->
+          <div class="card">
+            <h2 data-i18n="languageTitle">Language / భాష</h2>
+            <div class="lang-cards">
+              <button class="lang-card active" data-lang="en">
+                <strong>English</strong>
+                <span>Dashboard &amp; SMS alerts in English</span>
+              </button>
+              <button class="lang-card" data-lang="te">
+                <strong>తెలుగు</strong>
+                <span>డ్యాష్‌బోర్డ్ మరియు SMS హెచ్చరికలు తెలుగులో</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ESP32 Wi-Fi Link Config -->
+          <div class="card">
+            <h2 data-i18n="espConfigTitle">ESP32 Wi-Fi Connection</h2>
+            <form id="espConfigForm" class="form-stack">
+              <label>
+                <span data-i18n="protocolLabel">Protocol</span>
+                <select id="cfgProtocol">
+                  <option value="http">HTTP Polling (GET JSON)</option>
+                  <option value="ws">WebSocket Push (ws://)</option>
+                </select>
+              </label>
+              <label>
+                <span data-i18n="nodeIdLabel">Transformer Node ID</span>
+                <input type="text" id="cfgNodeId" value="TX-01" />
+              </label>
+              <label>
+                <span data-i18n="endpointLabel">ESP32 Endpoint URL</span>
+                <input type="url" id="cfgEndpoint" value="http://192.168.4.1/data" placeholder="http://192.168.4.1/data" />
+              </label>
+              <label>
+                <span><span data-i18n="pollIntervalLabel">Poll Interval</span>: <strong id="cfgIntervalVal">3s</strong></span>
+                <input type="range" id="cfgInterval" min="1" max="30" value="3" />
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary" data-i18n="saveConfig">Save Config</button>
+                <button type="button" id="cfgStartBtn" class="btn btn-outline" data-i18n="startLink">Start Link</button>
+              </div>
+              <p class="sub-label" data-i18n="corsTip">Tip: Enable CORS header <code>Access-Control-Allow-Origin: *</code> on your ESP32 web server, or host this web folder directly on the ESP32 LittleFS/SPIFFS.</p>
+            </form>
+          </div>
+
+          <!-- Sample JSON Guide -->
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="payloadGuide">ESP32 JSON Payload Format</h2>
+              <button id="copyJsonBtn" class="btn btn-outline btn-sm" data-i18n="copyJson">Copy JSON</button>
+            </div>
+            <pre class="code-box" id="sampleJsonBox"></pre>
+          </div>
+
+          <!-- Collapsible Diagnostic Packet Tester -->
+          <div class="card">
+            <button id="toggleTesterBtn" class="collapse-head" type="button">
+              <span data-i18n="testerTitle">Diagnostic Packet Tester</span>
+              <span id="testerChevron">▼</span>
+            </button>
+            <div id="testerBody" class="collapse-body hidden">
+              <p class="sub-label" data-i18n="testerSub">Clearly tagged test packets verify gauges, GPS links, and SMS templates before connecting live hardware.</p>
+              <div class="btn-row">
+                <button class="btn btn-outline" data-test="NORMAL" data-i18n="riskNormal">Normal</button>
+                <button class="btn btn-outline" data-test="WARNING" data-i18n="riskWarning">Warning</button>
+                <button class="btn btn-danger" data-test="CRITICAL" data-i18n="riskCritical">Critical</button>
+              </div>
+              <textarea id="customPayload" rows="4" placeholder='{"oil_temp":88,"gas":420,"current":91,"lat":17.385044,"lng":78.486671,"msg":"Heat warning"}'></textarea>
+              <button id="injectCustomBtn" class="btn btn-primary btn-block" data-i18n="processPayload">Parse &amp; Process</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <button class="bnav-btn active" data-tab="dashboard"><span>◈</span><small data-i18n="navMonitor">Monitor</small></button>
+      <button class="bnav-btn" data-tab="alerts"><span>⚠</span><small data-i18n="navAlerts">Alerts</small></button>
+      <button class="bnav-btn" data-tab="contacts"><span>☎</span><small data-i18n="navContacts">Contacts</small></button>
+      <button class="bnav-btn" data-tab="esp32"><span>⚙</span><small data-i18n="navEsp32">ESP32</small></button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
